@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --background: #c8d8ea;
+  --card: #fbfcfe;
+  --tile: #e4ecf6;
+  --line: #b3c7df;
+  --foreground: #16202e;
+  --muted: #3d4b60;
+  --primary: #16202e;
+  --primary-foreground: #ffffff;
+  --hot: #c9500c;
+  --selected: #ffebda;
+  --hover: #edf3fa;
+  --picked: #ffddbf;
+  --heat-strength: 62%;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #121a28;
+  --card: #1b2536;
+  --tile: #27344a;
+  --line: #41526e;
+  --foreground: #e9eff8;
+  --muted: #b3c0d3;
+  --primary: #ff9a4d;
+  --primary-foreground: #16202e;
+  --hot: #ff9a4d;
+  --selected: #4a3628;
+  --hover: #233046;
+  --picked: #5c3d25;
+  --heat-strength: 50%;
+}
+
+@theme inline {
+  --font-sans: "Onest Variable", "Segoe UI", sans-serif;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-tile: var(--tile);
+  --color-line: var(--line);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-hot: var(--hot);
+  --color-selected: var(--selected);
+  --color-hover: var(--hover);
+  --color-picked: var(--picked);
+  --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground text-sm select-none overflow-hidden;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--hot);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    background-clip: content-box;
+    border: 3px solid transparent;
+    border-radius: 6px;
+  }
+}
+
+/* --heat goes from 0 to 1. */
+@utility heat-cell {
+  background-color: color-mix(
+    in srgb,
+    #fa821e calc(var(--heat) * var(--heat-strength)),
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every utility class */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every utility class */
+    transition: none !important;
+  }
+}
