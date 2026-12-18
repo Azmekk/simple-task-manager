@@ -21,6 +21,13 @@ pub fn open_windows_task_manager() -> Result<(), String> {
         .ok_or_else(|| "Windows Task Manager did not open.".to_owned())
 }
 
+/// Goes through Explorer, so the browser doesn't start as administrator.
+pub fn open_in_browser(address: &str) -> Result<(), String> {
+    start_program("open", "explorer.exe", address)
+        .then_some(())
+        .ok_or_else(|| "Your browser did not open.".to_owned())
+}
+
 /// Starts an administrator copy that takes over once this one closes.
 pub fn start_administrator_copy(extra_argument: &str) -> Result<(), String> {
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;

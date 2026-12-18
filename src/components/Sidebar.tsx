@@ -14,6 +14,7 @@ import { motion } from "motion/react";
 import { toast } from "sonner";
 import { openWindowsTaskManager } from "@/backend/system";
 import { RecordingIndicator } from "@/recordings/RecordingIndicator";
+import { UpdateNotice } from "@/updates/UpdateNotice";
 
 type Screen = { path: LinkProps["to"]; label: string; icon: LucideIcon };
 
@@ -35,6 +36,7 @@ export function Sidebar() {
         <ScreenLink key={screen.path} {...screen} />
       ))}
       <div className="mt-auto flex flex-col gap-1">
+        <UpdateNotice />
         <RecordingIndicator />
         <ScreenLink path="/settings" label="Settings" icon={Settings} />
         <button type="button" onClick={openTaskManager} className={ITEM_CLASS}>

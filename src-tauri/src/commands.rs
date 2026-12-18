@@ -11,6 +11,9 @@ use crate::recording::{MonitoredApp, RecordingReport, RecordingSummary};
 use crate::settings::Settings;
 use crate::{administrator_task, main_window, shortcut_hook, startup_registration, windows_shell};
 
+const LATEST_RELEASE_ADDRESS: &str =
+    "https://github.com/Azmekk/simple-task-manager/releases/latest";
+
 type SharedState<'state> = State<'state, Arc<AppState>>;
 type CommandResult<Output> = Result<Output, String>;
 
@@ -38,6 +41,7 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         save_settings,
         set_start_with_windows,
         open_windows_task_manager,
+        open_latest_release,
         restart_as_administrator,
         set_always_administrator,
         quit,
@@ -139,6 +143,11 @@ fn save_settings(app: AppHandle, state: SharedState<'_>, settings: Settings) -> 
 #[tauri::command(async)]
 fn set_start_with_windows(should_start: bool) -> CommandResult<()> {
     startup_registration::set_registered(should_start).map_err(|error| error.to_string())
+}
+
+#[tauri::command(async)]
+fn open_latest_release() -> CommandResult<()> {
+    windows_shell::open_in_browser(LATEST_RELEASE_ADDRESS)
 }
 
 #[tauri::command(async)]

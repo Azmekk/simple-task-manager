@@ -58,6 +58,16 @@ export function SettingsScreen() {
           />
         </SettingRow>
         <SettingRow
+          label="Check for updates"
+          hint="Asks GitHub for the latest version when you open STM"
+        >
+          <Switch
+            aria-label="Check for updates"
+            checked={settings.checksForUpdates}
+            onCheckedChange={(checksForUpdates) => changeSettings({ checksForUpdates })}
+          />
+        </SettingRow>
+        <SettingRow
           label="Administrator rights"
           hint={
             isAdministrator

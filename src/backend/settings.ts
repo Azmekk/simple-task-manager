@@ -4,6 +4,7 @@ import { z } from "zod";
 const settingsSchema = z.object({
   theme: z.enum(["system", "light", "dark"]),
   isShortcutEnabled: z.boolean(),
+  checksForUpdates: z.boolean(),
 });
 
 const startupDataSchema = z.object({

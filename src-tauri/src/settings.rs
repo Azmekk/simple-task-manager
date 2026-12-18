@@ -16,6 +16,7 @@ pub enum Theme {
 pub struct Settings {
     pub theme: Theme,
     pub is_shortcut_enabled: bool,
+    pub checks_for_updates: bool,
 }
 
 impl Default for Settings {
@@ -23,6 +24,7 @@ impl Default for Settings {
         Self {
             theme: Theme::System,
             is_shortcut_enabled: true,
+            checks_for_updates: true,
         }
     }
 }

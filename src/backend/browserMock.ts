@@ -60,15 +60,24 @@ function mockApp(
 export function installBrowserMock() {
   const address = new URLSearchParams(window.location.search);
   window.startupData = {
-    settings: { theme: address.get("theme") ?? "system", isShortcutEnabled: true },
+    settings: {
+      theme: address.get("theme") ?? "system",
+      isShortcutEnabled: true,
+      checksForUpdates: address.has("version"),
+    },
     isAdministrator: true,
     startsWithWindows: false,
     alwaysAdministrator: false,
     canAlwaysBeAdministrator: true,
   };
-  // The router would read ?theme as part of its own address.
+  const version = address.get("version");
+  // The router would read these as part of its own address.
   window.history.replaceState(null, "", `/${window.location.hash}`);
-  mockIPC((command, payload) => answer(command, (payload ?? {}) as Record<string, unknown>));
+  mockIPC((command, payload) =>
+    command === "plugin:app|version"
+      ? version
+      : answer(command, (payload ?? {}) as Record<string, unknown>),
+  );
 }
 
 function answer(command: string, payload: Record<string, unknown>): unknown {

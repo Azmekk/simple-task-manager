@@ -107,7 +107,7 @@ Barely. When the window is closed it uses about 10 MB of memory and next to no C
 <details>
 <summary><b>Does it send anything online?</b></summary>
 
-No. Your settings and recordings stay on your PC, in `%APPDATA%\com.vexbyte.simpletaskmanager` and `%LOCALAPPDATA%\com.vexbyte.simpletaskmanager`.
+No. The only thing it does online is ask GitHub if there's a new version when you open it, and you can turn that off in the settings. Your settings and recordings stay on your PC, in `%APPDATA%\com.vexbyte.simpletaskmanager` and `%LOCALAPPDATA%\com.vexbyte.simpletaskmanager`.
 </details>
 
 ## Development
