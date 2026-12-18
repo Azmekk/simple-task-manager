@@ -22,9 +22,9 @@ pub fn open_windows_task_manager() -> Result<(), String> {
 }
 
 /// Starts an administrator copy that takes over once this one closes.
-pub fn start_administrator_copy() -> Result<(), String> {
+pub fn start_administrator_copy(extra_argument: &str) -> Result<(), String> {
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;
-    let arguments = format!("{REPLACE_ARGUMENT} {}", std::process::id());
+    let arguments = format!("{extra_argument} {REPLACE_ARGUMENT} {}", std::process::id());
     start_program("runas", &executable.to_string_lossy(), &arguments)
         .then_some(())
         .ok_or_else(|| "Windows did not grant administrator rights.".to_owned())
@@ -73,6 +73,23 @@ pub fn is_administrator() -> bool {
         );
         let _ = CloseHandle(token);
         result.is_ok() && elevation.TokenIsElevated != 0
+    }
+}
+
+/// These variables can point WebView2 at another program, and any app can set them.
+/// Call this before starting other threads.
+pub fn ignore_webview_overrides() {
+    let overrides: Vec<_> = std::env::vars_os()
+        .map(|(name, _)| name)
+        .filter(|name| {
+            name.to_string_lossy()
+                .to_uppercase()
+                .starts_with("WEBVIEW2_")
+        })
+        .collect();
+    for name in overrides {
+        // SAFETY: no other thread is running yet.
+        unsafe { std::env::remove_var(name) };
     }
 }
 

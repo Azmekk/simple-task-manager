@@ -5,6 +5,7 @@ import {
   type Settings,
   type StartupData,
   saveSettings,
+  setAlwaysAdministrator,
   setStartWithWindows,
 } from "@/backend/settings";
 
@@ -28,6 +29,15 @@ export function changeSettings(changes: Partial<Settings>) {
   const settings = { ...useSettingsStore.getState().settings, ...changes };
   useSettingsStore.setState({ settings });
   saveSettings(settings).catch((error) => toast.error(String(error)));
+}
+
+export async function changeAlwaysAdministrator(alwaysAdministrator: boolean) {
+  try {
+    await setAlwaysAdministrator(alwaysAdministrator);
+    useSettingsStore.setState({ alwaysAdministrator });
+  } catch (error) {
+    toast.error(String(error));
+  }
 }
 
 export async function changeStartWithWindows(startsWithWindows: boolean) {

@@ -92,6 +92,14 @@ impl AppState {
         output
     }
 
+    /// Keeps a running recording before closing STM.
+    pub fn quit(&self, app: &AppHandle) {
+        if let Err(error) = self.with_recorder(Recorder::stop) {
+            eprintln!("The recording could not be saved: {error}");
+        }
+        app.exit(0);
+    }
+
     pub fn is_sampling_needed(&self) -> bool {
         lock(&self.sampling_demand).is_needed()
     }

@@ -26,7 +26,7 @@ fn app_id(process: &IdentifiedProcess) -> String {
     process
         .executable_path
         .as_ref()
-        .unwrap_or(&process.usage.executable_name)
+        .unwrap_or(&process.app_name)
         .to_lowercase()
 }
 

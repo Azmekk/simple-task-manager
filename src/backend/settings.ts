@@ -10,6 +10,8 @@ const startupDataSchema = z.object({
   settings: settingsSchema,
   isAdministrator: z.boolean(),
   startsWithWindows: z.boolean(),
+  alwaysAdministrator: z.boolean(),
+  canAlwaysBeAdministrator: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -29,6 +31,11 @@ export function readStartupData(): StartupData {
 
 export function saveSettings(settings: Settings) {
   return invoke<void>("save_settings", { settings });
+}
+
+/** Restarts STM when it has to ask for rights first. */
+export function setAlwaysAdministrator(isEnabled: boolean) {
+  return invoke<void>("set_always_administrator", { isEnabled });
 }
 
 export function setStartWithWindows(shouldStart: boolean) {

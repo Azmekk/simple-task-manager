@@ -3,6 +3,8 @@ import { subscribeToLiveUpdates } from "@/backend/system";
 import type { ActiveRecording, LiveUpdate, SystemSample, SystemUsage } from "@/backend/types";
 
 export const HISTORY_SECONDS = 60;
+/** One extra, so a gliding graph has a point to move out of view. */
+const KEPT_SAMPLES = HISTORY_SECONDS + 1;
 
 type LiveState = {
   sample: SystemSample | null;
@@ -20,7 +22,7 @@ function applyUpdate({ sample, activeRecording }: LiveUpdate) {
   useLiveStore.setState(({ systemHistory }) => ({
     sample,
     activeRecording,
-    systemHistory: [...systemHistory, sample.system].slice(-HISTORY_SECONDS),
+    systemHistory: [...systemHistory, sample.system].slice(-KEPT_SAMPLES),
   }));
 }
 

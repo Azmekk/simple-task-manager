@@ -19,6 +19,7 @@ A fast, light Windows Task Manager replacement. Tauri 2, Rust (edition 2024), Re
 - Recording is always started and stopped by the user. App monitoring starts from Processes only.
 - Startup apps and Services are view-only.
 - Never end a critical system process.
+- Only a copy in Program Files may start as administrator without asking. Other programs could replace it anywhere else.
 
 ## Layout
 
@@ -31,7 +32,7 @@ A fast, light Windows Task Manager replacement. Tauri 2, Rust (edition 2024), Re
 - React + Vite with bun. Biome for lint and format.
 - TanStack Router (screens), Query (one-off requests), Table + Virtual (process lists), Pacer (search), Hotkeys (shortcuts).
 - Live samples go to Zustand, not Query. Zod checks one-off responses and saved settings, not live samples.
-- Live values change without animation. It costs CPU every second.
+- Live values change without animation, because it costs CPU every second. Only the large Performance graph glides.
 
 ## Commands
 

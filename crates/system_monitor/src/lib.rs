@@ -6,6 +6,7 @@ mod monitor_error;
 mod process_family;
 mod sample;
 mod system_sampler;
+mod webview_owner;
 mod windows_api;
 
 pub use app_directory::AppDirectory;

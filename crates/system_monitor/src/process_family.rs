@@ -36,7 +36,7 @@ fn started_process_ids(processes: &[ProcessSnapshot], root_id: u32) -> Vec<u32> 
 }
 
 /// A process older than its "parent" belongs to an earlier process that had the same id.
-fn is_child(process: &ProcessSnapshot, parent: &ProcessSnapshot) -> bool {
+pub fn is_child(process: &ProcessSnapshot, parent: &ProcessSnapshot) -> bool {
     process.parent_process_id == parent.identity.process_id
         && process.identity.started_at > parent.identity.started_at
 }

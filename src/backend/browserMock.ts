@@ -63,6 +63,8 @@ export function installBrowserMock() {
     settings: { theme: address.get("theme") ?? "system", isShortcutEnabled: true },
     isAdministrator: true,
     startsWithWindows: false,
+    alwaysAdministrator: false,
+    canAlwaysBeAdministrator: true,
   };
   // The router would read ?theme as part of its own address.
   window.history.replaceState(null, "", `/${window.location.hash}`);

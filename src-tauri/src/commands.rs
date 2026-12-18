@@ -6,9 +6,10 @@ use tauri::ipc::{Channel, Invoke, Response};
 use tauri::{AppHandle, State};
 
 use crate::app_state::{AppState, LiveUpdate};
+use crate::launch_options::REGISTER_ARGUMENT;
 use crate::recording::{MonitoredApp, RecordingReport, RecordingSummary};
 use crate::settings::Settings;
-use crate::{main_window, shortcut_hook, startup_registration, windows_shell};
+use crate::{administrator_task, main_window, shortcut_hook, startup_registration, windows_shell};
 
 type SharedState<'state> = State<'state, Arc<AppState>>;
 type CommandResult<Output> = Result<Output, String>;
@@ -38,6 +39,7 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         set_start_with_windows,
         open_windows_task_manager,
         restart_as_administrator,
+        set_always_administrator,
         quit,
     ]
 }
@@ -146,13 +148,33 @@ fn open_windows_task_manager() -> CommandResult<()> {
 
 #[tauri::command(async)]
 fn restart_as_administrator(app: AppHandle, state: SharedState<'_>) -> CommandResult<()> {
-    windows_shell::start_administrator_copy()?;
-    quit(app, state);
+    windows_shell::start_administrator_copy("")?;
+    state.quit(&app);
+    Ok(())
+}
+
+/// Turning this on asks Windows for permission once, unless STM already has it.
+#[tauri::command(async)]
+fn set_always_administrator(
+    app: AppHandle,
+    state: SharedState<'_>,
+    is_enabled: bool,
+) -> CommandResult<()> {
+    if !is_enabled {
+        return administrator_task::unregister().map_err(|error| error.to_string());
+    }
+    if !administrator_task::is_available() {
+        return Err("Install STM for everyone to use this.".to_owned());
+    }
+    if windows_shell::is_administrator() {
+        return administrator_task::register().map_err(|error| error.to_string());
+    }
+    windows_shell::start_administrator_copy(REGISTER_ARGUMENT)?;
+    state.quit(&app);
     Ok(())
 }
 
 #[tauri::command(async)]
 fn quit(app: AppHandle, state: SharedState<'_>) {
-    let _ = state.with_recorder(|recorder| recorder.stop());
-    app.exit(0);
+    state.quit(&app);
 }

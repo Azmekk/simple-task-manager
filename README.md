@@ -62,7 +62,9 @@ Get it from the [**Releases page**](https://github.com/Azmekk/simple-task-manage
 | `SimpleTaskManager-x64-setup.exe` | Most PCs (Intel and AMD) |
 | `SimpleTaskManager-arm64-setup.exe` | Windows on ARM, like Snapdragon laptops |
 
-You don't need admin rights to install it. After installing, turn on **Start with Windows** in the settings so the shortcut always works.
+The installer asks if you want it for everyone on the PC or just for you. Pick **everyone** if you want STM to always run as administrator. Pick **just you** if you don't have admin rights.
+
+After installing, turn on **Start with Windows** in the settings so the shortcut always works. STM sits in the system tray, where you can open or quit it.
 
 ## FAQ
 
@@ -81,7 +83,7 @@ gh attestation verify SimpleTaskManager-x64-setup.exe -R Azmekk/simple-task-mana
 <details>
 <summary><b>Why is the Network column empty?</b></summary>
 
-Windows only shows network use per app to administrators. Click **Restart as administrator** in the settings to see it.
+Windows only shows network use per app to administrators. Click **Restart as administrator** in the settings to see it, or turn on **Always run as administrator**.
 </details>
 
 <details>

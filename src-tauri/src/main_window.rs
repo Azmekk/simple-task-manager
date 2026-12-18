@@ -6,7 +6,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 
 use crate::app_state::AppState;
 use crate::settings::{Settings, Theme};
-use crate::{opening_priority, startup_registration, windows_shell};
+use crate::{administrator_task, opening_priority, startup_registration, windows_shell};
 
 const LABEL: &str = "main";
 const NIGHT_BACKGROUND: Color = Color(18, 26, 40, 255);
@@ -19,6 +19,8 @@ struct StartupData {
     settings: Settings,
     is_administrator: bool,
     starts_with_windows: bool,
+    always_administrator: bool,
+    can_always_be_administrator: bool,
 }
 
 /// Shows the window, creating it when it doesn't exist. Safe to call from any thread.
@@ -49,6 +51,8 @@ fn create(app: &AppHandle, state: &Arc<AppState>) -> tauri::Result<WebviewWindow
         settings,
         is_administrator: windows_shell::is_administrator(),
         starts_with_windows: startup_registration::is_registered(),
+        always_administrator: administrator_task::is_registered(),
+        can_always_be_administrator: administrator_task::is_available(),
     };
     let startup_script = format!(
         "window.startupData = {};",

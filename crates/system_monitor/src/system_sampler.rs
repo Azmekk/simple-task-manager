@@ -5,6 +5,7 @@ use crate::app_directory::AppDirectory;
 use crate::app_grouping::{IdentifiedProcess, group_by_app};
 use crate::monitor_error::MonitorError;
 use crate::sample::{ProcessUsage, SystemSample, SystemUsage};
+use crate::webview_owner::WebviewOwners;
 use crate::windows_api::app_network_trace::AppNetworkTrace;
 use crate::windows_api::memory_status::read_memory_usage;
 use crate::windows_api::network_totals::read_network_bytes;
@@ -131,15 +132,18 @@ impl SystemSampler {
             .map(AppNetworkTrace::take_bytes_by_process)
             .unwrap_or_default();
 
+        let webview_owners = WebviewOwners::new(processes);
+
         processes
             .iter()
             .map(|process| {
+                let owner = webview_owners.owner(process);
                 let identity = process.identity;
-                let executable_path = directory.executable_path(identity);
+                let executable_path = directory.executable_path(owner.identity);
                 let app_name = executable_path
                     .as_deref()
                     .and_then(|path| directory.app_name(path))
-                    .unwrap_or_else(|| name_without_extension(&process.executable_name));
+                    .unwrap_or_else(|| name_without_extension(&owner.executable_name));
                 let received_and_sent = network_bytes
                     .get(&identity.process_id)
                     .copied()

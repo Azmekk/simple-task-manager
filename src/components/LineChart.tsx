@@ -1,5 +1,6 @@
 import { type PointerEvent, useState } from "react";
 import { cn } from "./ui/classNames";
+import { useGlide } from "./useGlide";
 
 type LineChartProps = {
   label: string;
@@ -8,6 +9,8 @@ type LineChartProps = {
   /** Leaves room on the left until this many values have arrived. */
   capacity?: number;
   showGrid?: boolean;
+  /** Moves steadily to the left between samples. */
+  glides?: boolean;
   onHover?: (index: number | null) => void;
   className?: string;
 };
@@ -21,12 +24,14 @@ export function LineChart({
   maximum,
   capacity = values.length,
   showGrid = false,
+  glides = false,
   onHover,
   className,
 }: LineChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const lastSlot = Math.max(capacity - 1, 1);
   const emptySlots = capacity - values.length;
+  const glideRef = useGlide(values, CHART_SIZE / lastSlot, glides && hoveredIndex === null);
   const horizontalPosition = (index: number) => ((index + emptySlots) / lastSlot) * CHART_SIZE;
 
   const linePath = values
@@ -51,18 +56,31 @@ export function LineChart({
 
   return (
     <div
-      className={cn("relative", onHover && "cursor-crosshair", className)}
+      className={cn("relative overflow-hidden", onHover && "cursor-crosshair", className)}
       onPointerMove={onHover && handlePointerMove}
       onPointerLeave={onHover && (() => changeHoveredIndex(null))}
     >
+      {showGrid && (
+        <svg
+          aria-hidden
+          viewBox={`0 0 ${CHART_SIZE} ${CHART_SIZE}`}
+          preserveAspectRatio="none"
+          className="absolute inset-0 size-full"
+        >
+          <path
+            d={GRID_PATH}
+            className="fill-none stroke-line [vector-effect:non-scaling-stroke]"
+          />
+        </svg>
+      )}
       <svg
+        ref={glideRef}
         role="img"
         aria-label={label}
         viewBox={`0 0 ${CHART_SIZE} ${CHART_SIZE}`}
         preserveAspectRatio="none"
-        className="block size-full [&_path]:[vector-effect:non-scaling-stroke]"
+        className="relative block size-full overflow-visible [&_path]:[vector-effect:non-scaling-stroke]"
       >
-        {showGrid && <path d={GRID_PATH} className="fill-none stroke-line" />}
         {values.length > 1 && (
           <>
             <path d={areaPath} className="fill-hot/15" />

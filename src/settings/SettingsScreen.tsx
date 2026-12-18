@@ -5,7 +5,12 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmentedControl";
 import { Switch } from "@/components/ui/switch";
-import { changeSettings, changeStartWithWindows, useSettingsStore } from "@/state/settingsStore";
+import {
+  changeAlwaysAdministrator,
+  changeSettings,
+  changeStartWithWindows,
+  useSettingsStore,
+} from "@/state/settingsStore";
 
 const THEMES = [
   { value: "system", label: "Follow Windows" },
@@ -14,7 +19,13 @@ const THEMES = [
 ] as const;
 
 export function SettingsScreen() {
-  const { settings, isAdministrator, startsWithWindows } = useSettingsStore();
+  const {
+    settings,
+    isAdministrator,
+    startsWithWindows,
+    alwaysAdministrator,
+    canAlwaysBeAdministrator,
+  } = useSettingsStore();
 
   return (
     <>
@@ -31,7 +42,7 @@ export function SettingsScreen() {
         </SettingRow>
         <SettingRow
           label="Open with Ctrl+Shift+Esc"
-          hint="Replaces the Windows shortcut. STM waits in the background for it."
+          hint="Replaces the Windows shortcut. STM waits for it in the system tray."
         >
           <Switch
             aria-label="Open with Ctrl+Shift+Esc"
@@ -39,7 +50,7 @@ export function SettingsScreen() {
             onCheckedChange={(isShortcutEnabled) => changeSettings({ isShortcutEnabled })}
           />
         </SettingRow>
-        <SettingRow label="Start with Windows" hint="Starts in the background, without a window">
+        <SettingRow label="Start with Windows" hint="Starts in the system tray, without a window">
           <Switch
             aria-label="Start with Windows"
             checked={startsWithWindows}
@@ -59,6 +70,21 @@ export function SettingsScreen() {
               Restart as administrator
             </Button>
           )}
+        </SettingRow>
+        <SettingRow
+          label="Always run as administrator"
+          hint={
+            canAlwaysBeAdministrator
+              ? "Windows asks you once, then STM always starts this way."
+              : "Only works when STM is installed for everyone. Run the installer again to change that."
+          }
+        >
+          <Switch
+            aria-label="Always run as administrator"
+            checked={alwaysAdministrator}
+            disabled={!canAlwaysBeAdministrator}
+            onCheckedChange={changeAlwaysAdministrator}
+          />
         </SettingRow>
         <SettingRow label="Quit STM" hint="Also stops the background process and the shortcut">
           <Button variant="quiet" onClick={quit}>

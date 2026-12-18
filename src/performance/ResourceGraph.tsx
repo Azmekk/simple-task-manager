@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { LineChart } from "@/components/LineChart";
 import { HISTORY_SECONDS, useLiveStore } from "@/state/liveStore";
 import { MemoryDetails } from "./MemoryDetails";
@@ -8,6 +8,7 @@ export function ResourceGraph({ resourceId }: { resourceId: ResourceId }) {
   const history = useLiveStore((state) => state.systemHistory);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const resource = RESOURCES[resourceId];
+  const values = useMemo(() => history.map(resource.read), [history, resource]);
   const maximum = findScaleMaximum(resource, history);
   const latest = history.at(-1);
   const shown = (hoveredIndex !== null && history[hoveredIndex]) || latest;
@@ -29,10 +30,12 @@ export function ResourceGraph({ resourceId }: { resourceId: ResourceId }) {
       </div>
       <LineChart
         label={`${resource.label} over the last minute, now ${resource.format(latest)}`}
-        values={history.map(resource.read)}
+        key={resourceId}
+        values={values}
         maximum={maximum}
         capacity={HISTORY_SECONDS}
         showGrid
+        glides
         onHover={setHoveredIndex}
         className="min-h-40 flex-1"
       />

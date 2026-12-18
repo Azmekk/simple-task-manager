@@ -6,7 +6,7 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "h-8 w-14 shrink-0 rounded-[10px] bg-line p-1 transition-colors data-[state=checked]:bg-hot",
+        "h-8 w-14 shrink-0 rounded-[10px] bg-line p-1 transition-colors data-[state=checked]:bg-hot disabled:opacity-50",
         className,
       )}
       {...props}
