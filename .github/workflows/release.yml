@@ -35,7 +35,7 @@ jobs:
     needs: version
     permissions:
       contents: read
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
 
   # No caches here, so an installer never contains anything from an earlier run.
   build:
