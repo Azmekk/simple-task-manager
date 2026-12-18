@@ -2,7 +2,6 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Simple Task Manager",
   "mainBinaryName": "SimpleTaskManager",
-  "version": "0.1.0",
   "identifier": "com.vexbyte.simpletaskmanager",
   "build": {
     "beforeDevCommand": "bun run dev",

@@ -4,22 +4,19 @@
 
 # Simple Task Manager
 
-**The Windows Task Manager, but fast. Press Ctrl+Shift+Esc and it's there.**
+**A lightweight replacement for the Windows Task Manager.**
 
+[![Latest release](https://img.shields.io/github/v/release/Azmekk/simple-task-manager?label=download&color=ff9a4d&cacheSeconds=3600)](https://github.com/Azmekk/simple-task-manager/releases/latest)
 [![CI](https://github.com/Azmekk/simple-task-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/Azmekk/simple-task-manager/actions/workflows/ci.yml)
-![Windows 11 · x64](https://img.shields.io/badge/Windows%2011-x64-0078d4)
-![Built with Tauri 2, Rust and React](https://img.shields.io/badge/Tauri%202-Rust%20%2B%20React-555)
+![Windows 11 · x64 · ARM64](https://img.shields.io/badge/Windows%2011-x64%20%7C%20ARM64-0078d4)
 
-[Features](#features) · [Why it's fast](#why-its-fast) · [Getting it](#getting-it) · [FAQ](#faq) · [Development](#development)
+[**Download**](https://github.com/Azmekk/simple-task-manager/releases/latest) · [Features](#features) · [FAQ](#faq) · [Development](#development)
 
-<img src="docs/screenshots/processes-dark.webp" alt="The Processes screen: apps with their CPU, memory, disk and network use, with one app opened to show its processes" width="900">
+<img src="docs/screenshots/processes-dark.webp" alt="The list of running apps with their CPU, memory, disk and network use" width="900">
 
 </div>
 
-**STM** takes over Ctrl+Shift+Esc and opens in about half a second with a list you can use right away. It covers what you open a task manager for: seeing what's slowing your PC down, and ending it. For everything else, the original is one click away.
-
-> [!NOTE]
-> **Early version.** It works day to day, but there's no installer to download yet. For now you build it yourself.
+Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> like you always do. Simple Task Manager (STM) opens in about half a second and shows what's running. You can still open the Windows one from inside the app.
 
 ## Features
 
@@ -28,27 +25,22 @@
 <td width="50%" valign="top">
 
 ### 📋 Processes
-
-Grouped by app, with search, sorting and one-click **End**. Cells get warmer as usage rises, and rows hold still while you point at them, so you don't end the wrong app.
+See what's running and how much it uses. Search, sort, and close what you don't need.
 
 ### 📈 Performance
+Live graphs for CPU, memory, disk, network and GPU.
 
-CPU, memory, disk, network and GPU over the last minute. Memory always shows how much you have, and network speeds show KB/s and MB/s when you hover. Drag the graphs into any order.
+### 🌗 Light and dark mode
+Uses your Windows setting, or you can choose.
 
 </td>
 <td width="50%" valign="top">
 
 ### ⏺️ Recordings
+Press record before a game or a video export. Stop when you're done and see the highest CPU, GPU and memory use. You can also follow a single app.
 
-Start one before you game or edit, then see how CPU, GPU and memory peaked. Press **Monitor** on an app to follow it too. Recording goes on with the window closed.
-
-### 🌗 Day and night
-
-Follows Windows, or stays on the one you pick.
-
-### 🔍 The rest
-
-Startup apps, every process with its PID, and Windows services.
+### 🔍 Everything else
+Startup apps, process details and Windows services.
 
 </td>
 </tr>
@@ -56,107 +48,80 @@ Startup apps, every process with its PID, and Windows services.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/recording-dark.webp" alt="A finished recording with the peak and average use of CPU, GPU, memory, disk, network and one monitored app"><div align="center"><sub>A recorded gaming session</sub></div></td>
-<td width="50%"><img src="docs/screenshots/performance-dark.webp" alt="The memory graph with used and total memory and details below"><div align="center"><sub>Memory, with the total always in view</sub></div></td>
+<td width="50%"><img src="docs/screenshots/recording-dark.webp" alt="A finished recording with graphs for CPU, GPU, memory, disk and network"></td>
+<td width="50%"><img src="docs/screenshots/performance-dark.webp" alt="The memory graph"></td>
 </tr>
 </table>
 
-<div align="center">
-<img src="docs/screenshots/processes-light.webp" alt="The Processes screen in day mode" width="900">
-<br><sub>Day mode</sub>
-</div>
+## Download
 
-## Why it's fast
+Get it from the [**Releases page**](https://github.com/Azmekk/simple-task-manager/releases/latest):
 
-A small background process waits for the shortcut. The interface only exists while the window is open, and nothing is measured in the meantime unless you're recording.
+| File | For |
+|---|---|
+| `SimpleTaskManager-x64-setup.exe` | Most PCs (Intel and AMD) |
+| `SimpleTaskManager-arm64-setup.exe` | Windows on ARM, like Snapdragon laptops |
 
-Measured on the development laptop with about 500 processes running:
-
-|                              |              |
-| ---------------------------- | ------------ |
-| Shortcut to usable list      | 0.5 to 0.7 s |
-| Reading every process        | about 15 ms  |
-| CPU use with the window open | 0.3%         |
-| Memory while closed          | 6 to 14 MB   |
-
-On a PC that's at 100% CPU it usually opens within 2 seconds, but it can take longer.
-
-## Getting it
-
-There are no downloads yet, so build it from source. You need [Rust](https://rustup.rs/), [Bun](https://bun.sh) and the [Visual Studio C++ Build Tools](https://v2.tauri.app/start/prerequisites/).
-
-```bash
-bun install
-bun run tauri build
-```
-
-The installer ends up in `target/release/bundle/nsis`. It installs for your user only and needs no admin rights.
-
-Then turn on **Settings → Start with Windows**, so the shortcut always works.
-
-### Keyboard shortcuts
-
-| Key                                             | Action                          |
-| ----------------------------------------------- | ------------------------------- |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> | Open STM from anywhere          |
-| <kbd>Ctrl</kbd>+<kbd>F</kbd>                    | Search                          |
-| <kbd>Delete</kbd>                               | End the selected app or process |
-| <kbd>Esc</kbd>                                  | Clear the selection             |
-
-## Safety
-
-- **It won't end processes Windows needs to run**, even as administrator.
-- **Startup apps and services are view-only.**
-- **Nothing leaves your PC.** There's no account, no telemetry and no network access.
+You don't need admin rights to install it. After installing, turn on **Start with Windows** in the settings so the shortcut always works.
 
 ## FAQ
 
 <details>
+<summary><b>Windows says "Windows protected your PC"</b></summary>
+
+The installer isn't signed yet, so Windows doesn't know it. Click **More info**, then **Run anyway**. If Smart App Control is on, Windows 11 can block it completely.
+
+The installers are built on GitHub from the code in this repo. You can check that with the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify SimpleTaskManager-x64-setup.exe -R Azmekk/simple-task-manager
+```
+</details>
+
+<details>
 <summary><b>Why is the Network column empty?</b></summary>
 
-Windows only shares network use per app with administrators. Use **Settings → Restart as administrator** to see it. Your total network use works either way.
+Windows only shows network use per app to administrators. Click **Restart as administrator** in the settings to see it.
 </details>
 
 <details>
-<summary><b>Why does Ctrl+Shift+Esc sometimes open the old Task Manager?</b></summary>
+<summary><b>Why does the Windows Task Manager still open sometimes?</b></summary>
 
-Windows doesn't let a normal app see key presses while an administrator app is in front. Running STM as administrator fixes that. It also happens when STM isn't running.
+Either STM isn't running, or the app you're in runs as administrator. Windows hides the shortcut from STM in that case, unless STM runs as administrator too.
 </details>
 
 <details>
-<summary><b>How do I get the Windows Task Manager back?</b></summary>
+<summary><b>How do I go back to the Windows Task Manager?</b></summary>
 
-Turn off **Settings → Open with Ctrl+Shift+Esc**, or quit STM from the same screen. STM changes nothing in Windows itself.
+Turn off **Open with Ctrl+Shift+Esc** in the settings, or uninstall STM.
 </details>
 
 <details>
-<summary><b>Why does an app's disk use look higher than in Task Manager?</b></summary>
+<summary><b>Does it slow down my PC?</b></summary>
 
-STM counts everything an app reads and writes, including data that doesn't come from a disk. The total at the top only counts your disks.
+Barely. When the window is closed it uses about 10 MB of memory and next to no CPU.
 </details>
 
 <details>
-<summary><b>Where are my settings and recordings stored?</b></summary>
+<summary><b>Does it send anything online?</b></summary>
 
-Settings are in `%APPDATA%\com.vexbyte.simpletaskmanager`, recordings in `%LOCALAPPDATA%\com.vexbyte.simpletaskmanager\recordings`.
+No. Your settings and recordings stay on your PC, in `%APPDATA%\com.vexbyte.simpletaskmanager` and `%LOCALAPPDATA%\com.vexbyte.simpletaskmanager`.
 </details>
 
 ## Development
 
+You need [Rust](https://rustup.rs/), [Bun](https://bun.sh) and the [Visual Studio C++ Build Tools](https://v2.tauri.app/start/prerequisites/).
+
 ```bash
 bun install
-bun run tauri dev      # run the app with hot reload
+bun run tauri dev      # run the app
+bun run tauri build    # make an installer
 ```
 
-- `bun run dev` runs just the interface in a browser with made-up data. Add `?theme=dark` or `?theme=light` to the address to pick a theme.
-- Checks: `bun run check`, `bun run typecheck` and `bun run test`, plus `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`.
-- `cargo run --release -p system_monitor --example measure_sampling` shows how fast sampling is on your PC.
-- [CLAUDE.md](CLAUDE.md) has the code rules and the project layout.
+`bun run dev` opens just the interface in a browser, with fake data. The code rules and project layout are in [CLAUDE.md](CLAUDE.md).
+
+To release, change the version in `Cargo.toml` and push a matching tag, like `v0.2.0`. GitHub builds and publishes the rest.
 
 ## License
 
-Free to use, including at work: install it, use it, build it from source and modify it for yourself. Selling it, offering it as a service, redistributing it or reusing its code in other projects is not allowed without written permission. The source is public so you can see how it works and send improvements. It isn't open source. See [LICENSE](LICENSE) for the full terms.
-
-## Credits
-
-Built with [Tauri](https://tauri.app/), [React](https://react.dev/) and [TanStack](https://tanstack.com/).
+Free to use, also at work. You can read the code, build it and change it for yourself. You can't sell it, share your own version of it or use the code in other projects without asking first. The full terms are in [LICENSE](LICENSE).
