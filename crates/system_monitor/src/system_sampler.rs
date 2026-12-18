@@ -10,7 +10,7 @@ use crate::windows_api::app_network_trace::AppNetworkTrace;
 use crate::windows_api::memory_status::read_memory_usage;
 use crate::windows_api::network_totals::read_network_bytes;
 use crate::windows_api::open_windows::processes_with_windows;
-use crate::windows_api::performance_counters::PerformanceCounters;
+use crate::windows_api::performance_counters::{CounterValues, PerformanceCounters};
 use crate::windows_api::process_control::ProcessIdentity;
 use crate::windows_api::process_snapshot::{ProcessSnapshot, read_processes};
 use crate::windows_api::processor_times::{ProcessorTimes, read_processor_times, read_uptime};
@@ -84,7 +84,8 @@ impl SystemSampler {
             .as_secs_f64()
             .max(0.001);
 
-        let system = self.system_usage(&current, elapsed_seconds)?;
+        let counters = self.counters.collect();
+        let system = self.system_usage(&current, &counters, elapsed_seconds)?;
         let identified = self.identify_processes(&processes, &current, elapsed_seconds, directory);
         directory.forget_closed_processes(&running_processes(&processes));
         self.previous = current;
@@ -92,17 +93,17 @@ impl SystemSampler {
         Ok(SystemSample {
             taken_at_milliseconds: now_in_milliseconds(),
             system,
-            apps: group_by_app(identified),
+            apps: group_by_app(identified, &counters.graphics),
             has_app_network_usage: self.app_network_trace.is_some(),
         })
     }
 
     fn system_usage(
-        &mut self,
+        &self,
         current: &Totals,
+        counters: &CounterValues,
         elapsed_seconds: f64,
     ) -> Result<SystemUsage, MonitorError> {
-        let counters = self.counters.collect();
         let network_bytes = current
             .network_bytes
             .saturating_sub(self.previous.network_bytes);
@@ -110,7 +111,7 @@ impl SystemSampler {
             processor_percent: current
                 .processor
                 .busy_percent_since(self.previous.processor),
-            graphics_percent: counters.graphics_percent,
+            graphics_percent: counters.graphics.system_percent(),
             memory: read_memory_usage()?,
             disk_bytes_per_second: counters.disk_bytes_per_second,
             network_bits_per_second: network_bytes as f64 * BITS_PER_BYTE / elapsed_seconds,

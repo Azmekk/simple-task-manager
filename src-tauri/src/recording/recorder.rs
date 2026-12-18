@@ -92,6 +92,9 @@ impl Recorder {
             joined_after_seconds: recording.duration_seconds,
             processor_percent: Default::default(),
             memory_bytes: Default::default(),
+            graphics_percent: Default::default(),
+            io_bytes_per_second: Default::default(),
+            network_bits_per_second: Default::default(),
         });
     }
 
@@ -176,9 +179,10 @@ mod tests {
                     executable_path: None,
                     has_window: true,
                     processor_percent: 40.0,
+                    graphics_percent: 60.0,
                     memory_bytes: 100,
-                    disk_bytes_per_second: 0.0,
-                    network_bits_per_second: 0.0,
+                    disk_bytes_per_second: 500.0,
+                    network_bits_per_second: 800.0,
                     processes: Vec::new(),
                 })
                 .collect(),
@@ -209,6 +213,61 @@ mod tests {
         assert!((report.apps[0].processor_percent.peak - 40.0).abs() < f64::EPSILON);
         assert_eq!(report.apps[0].processor_percent.points, vec![40.0, 0.0]);
         assert!(!recorder.is_recording());
+    }
+
+    #[test]
+    fn saves_graphics_io_and_network_of_the_monitored_app() {
+        let folder = TemporaryFolder::new("app-metrics");
+        let mut recorder = Recorder::new(RecordingStore::new(folder.0.clone()));
+
+        recorder.monitor_app(game());
+        recorder.add_sample(&SystemSample {
+            has_app_network_usage: true,
+            ..sample(20.0, &["game"])
+        });
+        let id = recorder.stop().unwrap().unwrap();
+
+        let report = recorder.store().load_report(id).unwrap();
+        let app = &report.apps[0];
+        assert_eq!(app.graphics_percent.as_ref().unwrap().points, vec![60.0]);
+        assert_eq!(
+            app.io_bytes_per_second.as_ref().unwrap().points,
+            vec![500.0]
+        );
+        assert_eq!(
+            app.network_bits_per_second.as_ref().unwrap().points,
+            vec![800.0]
+        );
+    }
+
+    #[test]
+    fn leaves_out_network_usage_that_windows_denied() {
+        let folder = TemporaryFolder::new("no-network");
+        let mut recorder = Recorder::new(RecordingStore::new(folder.0.clone()));
+
+        recorder.monitor_app(game());
+        recorder.add_sample(&sample(20.0, &["game"]));
+
+        let report = recorder.active_report().unwrap();
+        assert!(report.apps[0].network_bits_per_second.is_none());
+    }
+
+    #[test]
+    fn opens_recordings_without_the_newer_app_metrics() {
+        let app: AppSeries = serde_json::from_str(
+            r#"{
+                "app_id": "game",
+                "name": "Game",
+                "executable_path": null,
+                "joined_after_seconds": 0,
+                "processor_percent": [40.0],
+                "memory_bytes": [100.0]
+            }"#,
+        )
+        .unwrap();
+
+        assert!(app.graphics_percent.report_if_recorded().is_none());
+        assert!(app.io_bytes_per_second.report_if_recorded().is_none());
     }
 
     #[test]

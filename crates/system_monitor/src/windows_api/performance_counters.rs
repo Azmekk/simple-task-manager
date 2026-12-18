@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Performance::{
     PDH_FMT_COUNTERVALUE, PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE, PDH_HCOUNTER, PDH_HQUERY,
@@ -8,13 +6,14 @@ use windows::Win32::System::Performance::{
 };
 use windows::core::{Error, HRESULT, PCWSTR, w};
 
+use crate::graphics_usage::{EngineUsage, GraphicsUsage};
 use crate::monitor_error::MonitorError;
 use crate::windows_api::wide_text::text_from_pointer;
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub struct CounterValues {
     pub disk_bytes_per_second: f64,
-    pub graphics_percent: f64,
+    pub graphics: GraphicsUsage,
 }
 
 /// Disk and GPU usage, which Windows only offers as performance counters.
@@ -48,10 +47,10 @@ impl PerformanceCounters {
         unsafe { PdhCollectQueryData(self.query) };
         CounterValues {
             disk_bytes_per_second: self.disk_bytes.and_then(read_value).unwrap_or(0.0),
-            graphics_percent: self
+            graphics: self
                 .graphics_engines
-                .map(read_named_values)
-                .map_or(0.0, |engines| busiest_engine_percent(&engines)),
+                .map(read_graphics_usage)
+                .unwrap_or_default(),
         }
     }
 }
@@ -63,19 +62,24 @@ impl Drop for PerformanceCounters {
     }
 }
 
-/// Adds up each engine across processes and returns the busiest, as Task Manager does.
-fn busiest_engine_percent(values: &[(String, f64)]) -> f64 {
-    let mut percent_by_engine: HashMap<&str, f64> = HashMap::new();
-    for (instance_name, percent) in values {
-        // Names look like "pid_1234_luid_0x0_0x1234_phys_0_eng_0_engtype_3D".
-        if let Some((_process, engine)) = instance_name.split_once("_luid_") {
-            *percent_by_engine.entry(engine).or_default() += percent;
-        }
-    }
-    percent_by_engine
-        .into_values()
-        .fold(0.0, f64::max)
-        .min(100.0)
+/// Reads names like "pid_1234_luid_0x0_0x1234_phys_0_eng_0_engtype_3D".
+fn engine_usage((instance_name, percent): (String, f64)) -> Option<EngineUsage> {
+    let (process, engine) = instance_name.split_once("_luid_")?;
+    Some(EngineUsage {
+        process_id: process.strip_prefix("pid_")?.parse().ok()?,
+        engine: engine.to_owned(),
+        percent,
+    })
+}
+
+fn read_graphics_usage(counter: PDH_HCOUNTER) -> GraphicsUsage {
+    GraphicsUsage::new(
+        read_named_values(counter)
+            .into_iter()
+            .filter(|(_instance_name, percent)| *percent > 0.0)
+            .filter_map(engine_usage)
+            .collect(),
+    )
 }
 
 fn add_counter(query: PDH_HQUERY, path: PCWSTR) -> Option<PDH_HCOUNTER> {
@@ -143,22 +147,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn reports_the_busiest_engine_across_processes() {
-        let values = [
-            (
-                "pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D".to_owned(),
-                30.0,
-            ),
-            (
-                "pid_2_luid_0x0_0x1_phys_0_eng_0_engtype_3D".to_owned(),
-                25.0,
-            ),
-            (
-                "pid_1_luid_0x0_0x1_phys_0_eng_1_engtype_Copy".to_owned(),
-                40.0,
-            ),
-        ];
+    fn reads_the_process_and_engine_from_the_counter_name() {
+        let name = "pid_1234_luid_0x0_0x1_phys_0_eng_0_engtype_3D".to_owned();
+        let usage = engine_usage((name, 30.0)).unwrap();
 
-        assert!((busiest_engine_percent(&values) - 55.0).abs() < f64::EPSILON);
+        assert_eq!(usage.process_id, 1234);
+        assert_eq!(usage.engine, "0x0_0x1_phys_0_eng_0_engtype_3D");
+        assert!((usage.percent - 30.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn skips_names_it_does_not_know() {
+        assert!(engine_usage(("_Total".to_owned(), 30.0)).is_none());
     }
 }

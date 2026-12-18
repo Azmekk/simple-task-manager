@@ -39,6 +39,9 @@ pub struct AppReport {
     pub joined_after_seconds: u64,
     pub processor_percent: MetricReport,
     pub memory_bytes: MetricReport,
+    pub graphics_percent: Option<MetricReport>,
+    pub io_bytes_per_second: Option<MetricReport>,
+    pub network_bits_per_second: Option<MetricReport>,
 }
 
 impl From<&RecordingData> for RecordingSummary {
@@ -81,6 +84,9 @@ impl From<&AppSeries> for AppReport {
             joined_after_seconds: app.joined_after_seconds,
             processor_percent: app.processor_percent.report(),
             memory_bytes: app.memory_bytes.report(),
+            graphics_percent: app.graphics_percent.report_if_recorded(),
+            io_bytes_per_second: app.io_bytes_per_second.report_if_recorded(),
+            network_bits_per_second: app.network_bits_per_second.report_if_recorded(),
         }
     }
 }

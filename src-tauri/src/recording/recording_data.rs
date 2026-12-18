@@ -31,6 +31,14 @@ pub struct AppSeries {
     pub joined_after_seconds: u64,
     pub processor_percent: MetricSeries,
     pub memory_bytes: MetricSeries,
+    // Older recordings don't have the series below.
+    #[serde(default)]
+    pub graphics_percent: MetricSeries,
+    #[serde(default)]
+    pub io_bytes_per_second: MetricSeries,
+    /// Stays empty when Windows denies per-app network data.
+    #[serde(default)]
+    pub network_bits_per_second: MetricSeries,
 }
 
 impl RecordingData {
@@ -43,7 +51,7 @@ impl RecordingData {
         self.system.add(&sample.system);
         for series in &mut self.apps {
             let usage = sample.apps.iter().find(|app| app.id == series.app_id);
-            series.add(usage);
+            series.add(usage, sample.has_app_network_usage);
         }
     }
 }
@@ -61,10 +69,18 @@ impl SystemSeries {
 
 impl AppSeries {
     /// A closed app counts as using nothing.
-    fn add(&mut self, usage: Option<&AppUsage>) {
+    fn add(&mut self, usage: Option<&AppUsage>, has_network_usage: bool) {
         self.processor_percent
             .add(usage.map_or(0.0, |app| app.processor_percent));
         self.memory_bytes
             .add(usage.map_or(0.0, |app| app.memory_bytes as f64));
+        self.graphics_percent
+            .add(usage.map_or(0.0, |app| app.graphics_percent));
+        self.io_bytes_per_second
+            .add(usage.map_or(0.0, |app| app.disk_bytes_per_second));
+        if has_network_usage {
+            self.network_bits_per_second
+                .add(usage.map_or(0.0, |app| app.network_bits_per_second));
+        }
     }
 }

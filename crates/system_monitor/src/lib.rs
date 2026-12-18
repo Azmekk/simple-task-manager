@@ -2,6 +2,7 @@
 
 mod app_directory;
 mod app_grouping;
+mod graphics_usage;
 mod monitor_error;
 mod process_family;
 mod sample;

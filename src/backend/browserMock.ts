@@ -171,6 +171,7 @@ function createApp(app: MockApp, index: number, milliseconds: number): AppUsage 
     name: app.name,
     executablePath: `C:\\Apps\\${executableName}`,
     hasWindow: app.hasWindow,
+    graphicsPercent: usage.processorPercent / 2,
     processes: Array.from({ length: app.processCount }, (_, processIndex) => ({
       processId: 4000 + index * 400 + processIndex * 4,
       startedAt: "1",
@@ -230,6 +231,20 @@ function createReport(): RecordingReport {
         joinedAfterSeconds: 0,
         processorPercent: createMetric(34, 6),
         memoryBytes: createMetric(6.1 * GIGABYTE, 7, 7.8 * GIGABYTE),
+        graphicsPercent: createMetric(74, 8, 97),
+        ioBytesPerSecond: createMetric(48 * MEGABYTE, 9),
+        networkBitsPerSecond: createMetric(1_100_000, 10),
+      },
+      {
+        appId: "VoiceChat.exe",
+        name: "Voice Chat",
+        executablePath: "C:\\Apps\\VoiceChat.exe",
+        joinedAfterSeconds: 95,
+        processorPercent: createMetric(2, 11),
+        memoryBytes: createMetric(0.6 * GIGABYTE, 12),
+        graphicsPercent: createMetric(1, 13),
+        ioBytesPerSecond: createMetric(0.2 * MEGABYTE, 14),
+        networkBitsPerSecond: null,
       },
     ],
   };

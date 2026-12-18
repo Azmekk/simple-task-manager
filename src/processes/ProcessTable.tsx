@@ -7,7 +7,12 @@ import { cn } from "@/components/ui/classNames";
 import { useLiveStore } from "@/state/liveStore";
 import { ProcessTableRow } from "./ProcessTableRow";
 import { endRow } from "./processActions";
-import { PROCESS_GRID_CLASS, processColumns, processTableFeatures } from "./processColumns";
+import {
+  COLUMN_EXPLANATIONS,
+  PROCESS_GRID_CLASS,
+  processColumns,
+  processTableFeatures,
+} from "./processColumns";
 import { matchesSearch, type ProcessRow } from "./processRow";
 import { useSteadyRowOrder } from "./useSteadyRowOrder";
 
@@ -72,6 +77,7 @@ export function ProcessTable({ rows, searchText, hasAppNetworkUsage }: ProcessTa
                   <th key={header.id} scope="col" className="first:text-left not-first:text-right">
                     <button
                       type="button"
+                      title={COLUMN_EXPLANATIONS[header.column.id]}
                       onClick={header.column.getToggleSortingHandler()}
                       className={cn(
                         "inline-flex items-center gap-1 rounded-lg px-2.5 py-2 font-medium text-muted hover:bg-hover",

@@ -30,6 +30,11 @@ impl MetricSeries {
         }
     }
 
+    /// Empty when the values were never measured.
+    pub fn report_if_recorded(&self) -> Option<MetricReport> {
+        (!self.0.is_empty()).then(|| self.report())
+    }
+
     fn average(&self) -> f64 {
         if self.0.is_empty() {
             return 0.0;

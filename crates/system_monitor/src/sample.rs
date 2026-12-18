@@ -45,6 +45,7 @@ pub struct AppUsage {
     pub executable_path: Option<String>,
     pub has_window: bool,
     pub processor_percent: f64,
+    pub graphics_percent: f64,
     pub memory_bytes: u64,
     pub disk_bytes_per_second: f64,
     pub network_bits_per_second: f64,

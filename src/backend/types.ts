@@ -37,6 +37,7 @@ export type AppUsage = ResourceUsage & {
   name: string;
   executablePath: string | null;
   hasWindow: boolean;
+  graphicsPercent: number;
   processes: ProcessUsage[];
 };
 

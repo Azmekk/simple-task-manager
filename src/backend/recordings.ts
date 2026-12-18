@@ -15,6 +15,10 @@ const appReportSchema = z.object({
   joinedAfterSeconds: z.number(),
   processorPercent: metricReportSchema,
   memoryBytes: metricReportSchema,
+  // Null when it wasn't recorded.
+  graphicsPercent: metricReportSchema.nullable(),
+  ioBytesPerSecond: metricReportSchema.nullable(),
+  networkBitsPerSecond: metricReportSchema.nullable(),
 });
 
 const recordingReportSchema = z.object({

@@ -21,6 +21,7 @@ function createApp(processes: ProcessUsage[]): AppUsage {
     name: "Google Chrome",
     executablePath: null,
     hasWindow: true,
+    graphicsPercent: 0,
     processes,
   };
 }
